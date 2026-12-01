@@ -1,7 +1,7 @@
 rhos_lightspeed:
   base_url: "https://lightspeed-app-server:8443"
   api_prefix: "/v1"
-  timeout: 30
+  timeout: 300
   verify_tls: false
 
 query:
