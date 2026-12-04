@@ -28,12 +28,10 @@ from acp.schema import (
     SessionNotification,
     TextContentBlock,
 )
-from kubernetes import client
-from kubernetes.config.config_exception import ConfigException
-from kubernetes.config.incluster_config import InClusterConfigLoader
-from kubernetes.config.kube_config import load_kube_config
 from kubernetes.stream import stream
 from pydantic import BaseModel
+
+from rhos_lightspeed_tests.lib.openshift import create_core_api
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +99,7 @@ class PodExecTransport(AbstractContextManager["PodExecTransport"]):
         self._timeout = timeout
         self._stdout_buffer = ""
         self._stream = stream(
-            PodExecTransport._create_core_api(config).connect_get_namespaced_pod_exec,
+            create_core_api(config).connect_get_namespaced_pod_exec,
             pod_name,
             namespace,
             command=list(command),
@@ -156,21 +154,6 @@ class PodExecTransport(AbstractContextManager["PodExecTransport"]):
 
     def __exit__(self, *_: object) -> None:
         self.close()
-
-    @staticmethod
-    def _create_core_api(openshift_config: Mapping[str, str]) -> client.CoreV1Api:
-        cfg = client.Configuration()
-        try:
-            InClusterConfigLoader(
-                token_filename=openshift_config["service_account_token_path"],
-                cert_filename=openshift_config["api_server_ca_cert_path"],
-            ).load_and_set(cfg)
-        except ConfigException:
-            load_kube_config(
-                config_file=openshift_config.get("kubeconfig_path") or None,
-                client_configuration=cfg,
-            )
-        return client.CoreV1Api(client.ApiClient(cfg))
 
 
 # ---------------------------------------------------------------------------

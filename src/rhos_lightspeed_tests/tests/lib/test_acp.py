@@ -70,11 +70,7 @@ def _pod_transport(
         def connect_get_namespaced_pod_exec(self) -> None:
             pass
 
-    monkeypatch.setattr(
-        PodExecTransport,
-        "_create_core_api",
-        staticmethod(lambda _: FakeCoreApi()),
-    )
+    monkeypatch.setattr(acp, "create_core_api", lambda _: FakeCoreApi())
     monkeypatch.setattr(acp, "stream", lambda *_args, **_kwargs: websocket)
     return PodExecTransport(
         "assistant-0",
@@ -247,11 +243,7 @@ class TestPodExecTransport:
             captured.update(target=target, args=args, kwargs=kwargs)
             return websocket
 
-        monkeypatch.setattr(
-            PodExecTransport,
-            "_create_core_api",
-            staticmethod(lambda _: FakeCoreApi()),
-        )
+        monkeypatch.setattr(acp, "create_core_api", lambda _: FakeCoreApi())
         monkeypatch.setattr(acp, "stream", fake_stream)
 
         PodExecTransport(
