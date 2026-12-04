@@ -101,21 +101,38 @@ lightspeed-tests src/rhos_lightspeed_tests/lightspeed_tests/integration/test_que
 # Run Goose API tests
 lightspeed-tests -k goose
 
-# Run tests for OpenStack Assistant (goose). This requires either in-cluster
-# service-account credentials or a kubeconfig with pod/exec access. See the
-# following environment variables configure the OpenStack Assistant test:
+# Run tests for OpenStack Assistant (goose). Some of the OpenStack Assistant
+# tests (marked with openstack_assistant) require the following:
+#   * lightspeed-stack running with log level DEBUG (configurable on the
+#     OpenStackLightspeed CR via .spec.lcore.logLevel)
+#   * OpenShift credentials with pods/list, pods/log and pods/exec
+#     permissions.
+#   * Run file-search tests sequentially only, without other requests to the same
+#     Lightspeed instance. The log check uses a time window and cannot
+#     distinguish a test's file_search call from another request's call.
+#
+# The following environment variables configure the OpenStack Assistant test:
 #   * RHOS_LIGHTSPEED_OPENSHIFT_SERVICE_ACCOUNT_TOKEN_PATH: sets the path to
-#     the in-cluster service-account token used to authenticate pod/exec calls.
+#     the in-cluster service-account token used to authenticate OpenShift API
+#     calls.
 #   * RHOS_LIGHTSPEED_OPENSHIFT_API_SERVER_CA_CERT_PATH: sets the path to
-#     the cluster CA certificate used to verify the API server for pod/exec calls.
+#     the cluster CA certificate used to verify the API server.
 #   * RHOS_LIGHTSPEED_OPENSHIFT_KUBECONFIG_PATH: sets the kubeconfig used for
-#     pod/exec access when the test is run outside the cluster.
-#   * RHOS_LIGHTSPEED_OPENSHIFT_TIMEOUT: sets the maximum time, in seconds, the
-#     test allows for OpenShift API and pod/exec operations.
+#     OpenShift API access when the test is run outside the cluster.
+#   * RHOS_LIGHTSPEED_OPENSHIFT_TIMEOUT: sets the maximum time, in seconds,
+#     the test allows for OpenShift API operations.
 #   * RHOS_LIGHTSPEED_OPENSTACK_ASSISTANT_POD_NAMESPACE: sets the namespace of
 #     the OpenStack Assistant pod that the test connects to.
 #   * RHOS_LIGHTSPEED_OPENSTACK_ASSISTANT_POD_NAME: sets the name of the
 #     OpenStack Assistant pod that the test connects to.
+#   * RHOS_LIGHTSPEED_NAMESPACE: sets the namespace the OpenStack Lightspeed
+#     pods run in (default: openstack-lightspeed).
+#   * RHOS_LIGHTSPEED_STACK_POD: sets an exact lightspeed-stack pod name,
+#     skipping the label-selector lookup.
+#   * RHOS_LIGHTSPEED_STACK_CONTAINER: sets the container running the
+#     lightspeed-stack service inside the pod.
+#   * RHOS_LIGHTSPEED_STACK_LABEL_SELECTOR: sets the selector matching the
+#     lightspeed-stack app-server pods.
 lightspeed-tests -m openstack_assistant
 
 # Skip Goose tests that require a real LLM's answer content
@@ -160,7 +177,8 @@ rhos-lightspeed-tests/
 │   │   ├── acp.py                   # OpenStack Assistant ACP client
 │   │   ├── client.py                # API client (query, health)
 │   │   ├── config.py                # Loads defaults and environment overrides
-│   │   └── default.yaml             # Bundled default configuration
+│   │   ├── default.yaml             # Bundled default configuration
+│   │   └── openshift.py             # OpenShift cluster access helpers
 │   ├── lightspeed_tests/             # Service-facing test suite
 │   │   ├── conftest.py              # Shared fixtures (config, client)
 │   │   ├── pytest.ini               # Bundled pytest settings and default suite

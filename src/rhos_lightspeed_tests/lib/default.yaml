@@ -3,6 +3,18 @@ rhos_lightspeed:
   api_prefix: "/v1"
   timeout: 30
   verify_tls: false
+  # OpenShift namespace where OpenStack Lightspeed runs
+  namespace: "openstack-lightspeed"
+  lightspeed_stack:
+    # Exact pod name. When empty, the pod is resolved with label_selector
+    # because the operator-generated names carry ReplicaSet hashes.
+    pod: ""
+    # Container running the lightspeed-stack service inside the (multi-container)
+    # pod; the pod log API requires an explicit container name.
+    container: "lightspeed-service-api"
+    # Selector matching the lightspeed-stack app-server pods. Requires
+    # pods/list and pods/log permissions for the test service account.
+    label_selector: "app.kubernetes.io/component=app-server,app.kubernetes.io/managed-by=openstack-lightspeed-operator"
 
 query:
   default_question: "What is OpenStack?"

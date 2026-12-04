@@ -23,6 +23,26 @@ def load_config(config_path: str | None = None) -> dict:
         "",
     )
 
+    rhos_lightspeed = config["rhos_lightspeed"]
+    rhos_lightspeed["namespace"] = os.environ.get(
+        "RHOS_LIGHTSPEED_NAMESPACE",
+        rhos_lightspeed.get("namespace", ""),
+    )
+
+    lightspeed_stack = rhos_lightspeed.setdefault("lightspeed_stack", {})
+    lightspeed_stack["pod"] = os.environ.get(
+        "RHOS_LIGHTSPEED_STACK_POD",
+        lightspeed_stack.get("pod", ""),
+    )
+    lightspeed_stack["container"] = os.environ.get(
+        "RHOS_LIGHTSPEED_STACK_CONTAINER",
+        lightspeed_stack.get("container", ""),
+    )
+    lightspeed_stack["label_selector"] = os.environ.get(
+        "RHOS_LIGHTSPEED_STACK_LABEL_SELECTOR",
+        lightspeed_stack.get("label_selector", ""),
+    )
+
     goose = config.setdefault("goose", {})
     goose["model"] = os.environ.get("RHOS_LIGHTSPEED_MODEL", goose.get("model", ""))
 
