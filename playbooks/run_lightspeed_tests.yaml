@@ -5,9 +5,12 @@
   vars:
     # Default variables (can be overridden via AnsibleTest CR)
     lightspeed_url: "https://lightspeed-app-server.openstack-lightspeed.svc.cluster.local:8443"
+    lightspeed_namespace: "openstack-lightspeed"
     lightspeed_timeout: 30
     # Match the Goose container's LIGHTSPEED_MODEL for the Goose API tests.
     lightspeed_model: ""
+    lightspeed_stack_container: "lightspeed-service-api"
+    lightspeed_stack_label_selector: "app.kubernetes.io/component=app-server,app.kubernetes.io/managed-by=openstack-lightspeed-operator"
     # Required when pytest_args selects telemetry tests.
     prometheus_url: ""
     prometheus_ca_cert_path: ""
@@ -104,6 +107,9 @@
       ansible.builtin.set_fact:
         test_env:
           RHOS_LIGHTSPEED_URL: "{{ lightspeed_url }}"
+          RHOS_LIGHTSPEED_NAMESPACE: "{{ lightspeed_namespace }}"
+          RHOS_LIGHTSPEED_STACK_CONTAINER: "{{ lightspeed_stack_container }}"
+          RHOS_LIGHTSPEED_STACK_LABEL_SELECTOR: "{{ lightspeed_stack_label_selector }}"
           RHOS_LIGHTSPEED_TOKEN: "{{ lightspeed_token }}"
           RHOS_LIGHTSPEED_MODEL: "{{ lightspeed_model }}"
           RHOS_LIGHTSPEED_PROMETHEUS_URL: "{{ prometheus_url }}"
